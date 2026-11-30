@@ -159,22 +159,33 @@ def check_appointments(driver, profile: dict, log) -> tuple[bool, str]:
         return False, driver.current_url
 
 
-def send_email(subject: str, body: str) -> None:
-    if not SMTP_USER or not SMTP_PASS or not ALERT_TO:
-        print("Email not configured - skipping notification.")
-        return
-    try:
-        msg = MIMEText(body, "plain", "utf-8")
-        msg["Subject"] = subject
-        msg["From"] = SMTP_USER
-        msg["To"] = ALERT_TO
 
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=30) as server:
-            server.starttls()
-            server.login(SMTP_USER, SMTP_PASS)
-            server.sendmail(SMTP_USER, [ALERT_TO], msg.as_string())
+def send_email(subject: str, body: str) -> None:
+    import urllib.request
+    import urllib.parse
+
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+
+    if not token or not chat_id:
+        print("Telegram no configurado.")
+        return
+
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+
+    data = urllib.parse.urlencode({
+        "chat_id": chat_id,
+        "text": f"{subject}\n\n{body}"
+    }).encode("utf-8")
+
+    try:
+        with urllib.request.urlopen(url, data=data, timeout=30):
+            print("Mensaje de Telegram enviado correctamente.")
     except Exception as e:
-        print(f"Email send error: {e}")
+        print("Error de Telegram:", type(e).__name__)
+
+
+
 
 
 def load_profiles() -> list:
