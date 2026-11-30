@@ -34,7 +34,26 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -u monitor.py
+        
+        run: |
+          python -u - <<'PY'
+          from monitor import build_driver, BASE_URL
+          from selenium.webdriver.common.by import By
+
+          driver = build_driver()
+
+          try:
+              print("Abriendo Extranjeria...")
+              driver.get(BASE_URL)
+              print("Titulo:", driver.title)
+              if driver.find_elements(By.ID, "form"):
+                  print("OK: Formulario de provincias encontrado")
+              else:
+                  print("ERROR: Formulario no encontrado")
+          finally:
+              driver.quit()
+          PY
+
 
       - name: Commit updated status
         run: |
