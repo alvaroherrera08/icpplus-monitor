@@ -72,7 +72,6 @@ ALERT_TO = os.environ.get("ALERT_EMAIL_TO", "") or SMTP_USER
 def human_delay(a: float = 0.4, b: float = 1.0) -> None:
     time.sleep(random.uniform(a, b))
 
-
 def build_driver() -> webdriver.Chrome:
     options = Options()
     options.add_argument("--headless=new")
@@ -80,14 +79,11 @@ def build_driver() -> webdriver.Chrome:
     options.add_argument("--lang=es-ES")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
-    options.add_argument("--disable-blink-features=AutomationControlled")
-    options.add_argument(
-        "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    )
+
     driver = webdriver.Chrome(options=options)
     driver.set_page_load_timeout(60)
     return driver
+
 
 
 def wait_and_click(driver, by, value, timeout=20):
