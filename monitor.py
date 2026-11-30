@@ -110,6 +110,7 @@ def check_appointments(driver, profile: dict, log) -> tuple[bool, str]:
 
     log("Opening ICPPLUS home page...")
     driver.get(BASE_URL)
+    log(f"Titulo de la pagina: {driver.title}")
     human_delay(2, 4)
 
     # Cookie banner (optional)
